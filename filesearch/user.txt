@@ -1,0 +1,6 @@
+user = ams
+pass = 132
+kdb = 241
+login = ams@gmail.com
+xurl = qo12-
+sk = 392xj38rn3

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dracarys C2</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-top: 20px;
+            color: #444;
+        }
+
+        form {
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        select, input[type="submit"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="submit"] {
+            background-color: #007BFF;
+            color: #ffffff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 90%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+<body>
+    <h1>Add Task</h1>
+
+    <form id="taskForm">
+        <label for="task">Add task:</label>
+        <select name="task" id="task">
+            <option value="PING">PING</option>
+            <option value="SCREENSHOT">SCREENSHOT</option>
+            <option value="CHECK_IS_CHROME_RUNNING">CHECK_IS_CHROME_RUNNING</option>
+        </select>
+        <br><br>
+        <input type="submit" value="Submit">
+    </form>
+
+    <h2>History</h2>
+
+    <table id="historyTable">
+        <thead>
+            <tr>
+                <th>Task ID</th>
+                <th>Name</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+        <tbody>
+
+        </tbody>
+    </table>
+
+    <script>
+        const taskForm = document.getElementById('taskForm');
+        const historyTableBody = document.querySelector('#historyTable tbody');
+
+        taskForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const task = document.getElementById('task').value;
+            const apiUrl = 'http://1.1.1.1:8080/tasks';
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name: task })
+                });
+
+                if (response.ok) {
+                    alert('Task submitted successfully!');
+                    fetchHistory();
+                } else {
+                    alert('Failed to submit task.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error submitting task.');
+            }
+        });
+
+        async function fetchHistory() {
+            const historyApiUrl = 'http://1.1.1.1:8080/history';
+
+            try {
+                const response = await fetch(historyApiUrl);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    renderHistory(data);
+                } else {
+                    console.error('Failed to fetch history');
+                }
+            } catch (error) {
+                console.error('Error fetching history:', error);
+            }
+        }
+
+        function renderHistory(data) {
+            historyTableBody.innerHTML = '';
+
+            data.forEach((item) => {
+                const row = document.createElement('tr');
+
+                const taskIdCell = document.createElement('td');
+                taskIdCell.textContent = item.task_id;
+                row.appendChild(taskIdCell);
+
+                const nameCell = document.createElement('td');
+                nameCell.textContent = item.name;
+                row.appendChild(nameCell);
+
+                const resultCell = document.createElement('td');
+                resultCell.textContent = item.result.substring(0, 10);
+                row.appendChild(resultCell);
+
+                historyTableBody.appendChild(row);
+            });
+        }
+
+        fetchHistory();
+    </script>
+</body>
+</html>
